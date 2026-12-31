@@ -6,7 +6,6 @@ RBAC, Azure Policy, and Cost Management, mapped to the NIST Cybersecurity Framew
 
 Watch me do the Lab Here - https://www.loom.com/share/5e6e9d37fda74f7983882adb8e175f60
 
-
 This lab is about the guardrails around a cloud environment instead of the resources inside it. I answered three questions in a single resource group: who is allowed to do what, which configurations are allowed to be deployed, and how I find out when spending drifts. I created a user with view-only access and proved that user could not change anything. I wrote a policy that blocks VM sizes I haven't approved and tested it in both directions. Then I set up a budget with alerts, and tore it all down afterwards.
 
 ## What this builds
@@ -125,17 +124,14 @@ A budget does not stop spending, delete anything, or block new resources. It is 
 
 I opened the resource group and chose **Delete resource group**. Azure makes you type the group's name to confirm, which is a deliberate speed bump against deleting the wrong thing. The resource list behind the panel reads "Showing 0 of 0", which is what I expected: nothing was ever deployed in the group, because the role, the policy, and the budget are settings on the group and not resources inside it.
 
-![Delete confirmation for rg-lab05-gov-prince with an empty resource list](docs/images/10a-delete-resource-group.png)
+![Delete confirmation for rg-lab05-gov-prince with an empty resource list](docs/images/10-delete-resource-group.png)
 
 Deleting the group removed the policy assignment, the budget, and the role assignment scoped to it. The Entra user is not inside the resource group, so I deleted `junior-dev-prince` separately. Then I checked that both were gone.
-
-![Resource group and test user no longer listed](docs/images/10b-cleanup-verified.png)
 
 ## Troubleshooting
 
 These are the real problems I hit, in the order they happened.
 
-**I accidentally deployed a real VM before starting properly.** The instructor video tests the policy by creating a VM, and I followed along and clicked through **Create**, so a VM, public IP, disk, NSG, network interface, and VNet got deployed into a resource group named `rg-lab05-policy-prince`. The written lab only has you go as far as the review screen. I noticed because the group's resource list showed a running VM. I deleted that whole resource group, created the clean `rg-lab05-gov-prince`, and redid the policy test properly. Deleting the group removes everything inside it in one step, so nothing was left behind to bill.
 
 **Sign-in failed with AADSTS50011 (redirect URI mismatch).** When I tried to sign in as Junior Developer, the URL I had typed contained a trailing dot (`portal.azure.com.`), and Microsoft rejected it because it did not match the app's registered redirect address. Retyping `portal.azure.com` without the dot fixed it. It had nothing to do with the role or the user.
 
@@ -181,8 +177,7 @@ Nothing in this lab is meant to cost anything. Entra users, role assignments, po
         ├── 07-policy-blocks-vm.png
         ├── 08-policy-allows-vm.png
         ├── 09-budget-alerts.png
-        ├── 10a-delete-resource-group.png
-        └── 10b-cleanup-verified.png
+        └── 10-delete-resource-group.png
 ```
 
 This lab was done entirely in the Azure portal, so there is no code to commit. Subscription IDs, tenant names, and email addresses are covered in the screenshots.
